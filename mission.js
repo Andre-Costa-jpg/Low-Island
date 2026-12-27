@@ -38,10 +38,8 @@ function intro() {
   if (get(sessionStorage, 'm-accepted')) return;
   const box = el('div', 'm-intro', `<canvas aria-hidden="true"></canvas><div class="m-radar" aria-hidden="true"></div>
   <div class="m-brief"><h2 id="m-title">Low Island</h2>
-  <p>A neve esconde histórias mais antigas do que se espera.</p>
-  <p>Sua equipe precisa de você na estação.</p>
-  <p>Prepare a ficha, leia o território e descubra o que está sob o gelo.</p>
-  <button class="m-hold"><span>${calm ? 'Aceitar a missão' : 'Segure para aceitar a missão'}</span></button>
+  <p>Bem vindo ao inferno lek</p>
+  <button class="m-hold"><span>Vai segurar esse botão ou vai ficar parado o dia inteiro ai?</span></button>
   <button class="m-skip">Pular apresentação</button></div>`);
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'm-title');
   document.body.append(box);
@@ -52,6 +50,7 @@ function intro() {
   const finish = () => {
     if (done) return; done = true;
     set(sessionStorage, 'm-accepted', '1');
+    dispatchEvent(new Event('li:mapa'));
     document.documentElement.style.overflow = '';
     gust = 9; box.classList.add('out');
     setTimeout(() => box.remove(), calm ? 0 : 1150);
@@ -77,6 +76,13 @@ function intro() {
   };
   hold.focus();
 }
+
+/* depois da apresentação, abre o mapa (sem a transição, pois ela ainda cobre a tela) */
+addEventListener('li:mapa', () => {
+  const link = document.querySelector(`.sidebar a[href="${BASE}mapa"]`);
+  if (!link) return location.assign(BASE + 'mapa');
+  replay = true; link.click(); replay = false;
+});
 
 /* intercepta o clique ANTES da troca, para linha e tela andarem juntas */
 let replay = false, busy = false;

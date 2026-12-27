@@ -114,3 +114,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:li
 .nav-item.research-nav.active{background:#ffd23f38!important}
 .nav-item.research-nav svg{width:21px;height:21px}
 .nav-item.research-nav .nav-restricted{color:#ffd23f;border-color:#ffd23f}
+
+.m-hold{width:220px;height:220px;font-size:15px;line-height:1.35}
+.m-hold span{width:208px;height:208px;padding:30px;text-align:center}
+
+/* botão menor, no centro exato do radar */
+.m-intro .m-brief{position:absolute;inset:0;max-width:none;margin:0}
+.m-intro .m-brief .m-hold{position:absolute;left:50%;top:50%;translate:-50% -50%;margin:0;width:150px;height:150px}
+.m-intro .m-hold span{width:140px;height:140px;padding:14px;font-size:12px}
+.m-intro .m-brief h2{position:absolute;left:0;right:0;bottom:calc(50% + 130px);margin:0;font-size:clamp(40px,9vmin,80px)}
+.m-intro .m-brief p{position:absolute;left:16px;right:16px;bottom:calc(50% + 95px);margin:0}
+.m-intro .m-brief .m-skip{position:absolute;left:50%;top:calc(50% + 100px);translate:-50% 0;white-space:nowrap}
