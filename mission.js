@@ -126,3 +126,13 @@ const b=node('button','roll','Rolar');b.type='button';
 b.onclick=()=>{const m=s.textContent.match(/2d6\s*([+-]?\d+)/);if(!m)return;const i=p.querySelector('input:not([type=number])');rolar((i?i.value:p.textContent.split(':')[0]).trim(),2,6,+m[1])};s.after(b)})}
 setTimeout(()=>{decorate();new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true})},600);
 })();
+
+/* ao abrir a raiz do site, entra de fato na aba do mapa (marca o menu e carrega o mapa) */
+addEventListener('load', function openMap(tries = 20) {
+  if (location.pathname !== '/Low-Island/') return;
+  const link = document.querySelector('.sidebar a[href="/Low-Island/mapa"]');
+  // espera o React assumir o link; clicar antes disso recarregaria a página
+  if (link && Object.keys(link).some(k => k.startsWith('__react'))) return link.click();
+  const left = typeof tries === 'number' ? tries : 20;
+  if (left) setTimeout(() => openMap(left - 1), 100);
+});
