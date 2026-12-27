@@ -109,3 +109,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:li
 
 .tray ol{scrollbar-width:none}
 .tray ol::-webkit-scrollbar{display:none}
+
+.nav-item.research-nav{color:#ffd23f!important;font-size:1.15em;font-weight:700;min-height:52px;border-left:3px solid #ffd23f!important;background:#ffd23f1a!important;margin-bottom:6px}
+.nav-item.research-nav.active{background:#ffd23f38!important}
+.nav-item.research-nav svg{width:21px;height:21px}
+.nav-item.research-nav .nav-restricted{color:#ffd23f;border-color:#ffd23f}
