@@ -78,41 +78,6 @@ function intro() {
   hold.focus();
 }
 
-/* diário de missão */
-const goals = [
-  ['fichas', 'Apresente-se', 'Abra sua ficha de personagem'],
-  ['mapa', 'Leia o território', 'Estude o mapa da ilha'],
-  ['bases', 'Garanta o abrigo', 'Verifique bases e suprimentos'],
-  ['comunicacoes', 'Faça contato', 'Abra as comunicações'],
-  ['pesquisa', 'Sob o gelo', 'Procure o projeto Opium Bird']
-];
-function journal() {
-  const fab = el('button', 'm-fab'), log = el('aside', 'm-log');
-  log.hidden = true; log.setAttribute('aria-label', 'Diário de missão');
-  fab.setAttribute('aria-expanded', 'false');
-  document.body.append(log, fab);
-  const toggle = open => { log.hidden = !open; fab.setAttribute('aria-expanded', open); };
-  fab.onclick = () => toggle(log.hidden);
-  addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
-  log.onclick = e => {
-    const to = e.target.closest('button')?.dataset.to;
-    if (!to) return;
-    toggle(false);
-    const link = document.querySelector(`.sidebar a[href="${BASE}${to}"]`);
-    link ? link.click() : location.assign(BASE + to);
-  };
-  return () => {
-    let seen; try { seen = JSON.parse(get(localStorage, 'm-seen')) || []; } catch { seen = []; }
-    const here = location.pathname.replace(BASE, '').replace(/\/$/, '');
-    if (goals.some(g => g[0] === here) && !seen.includes(here)) { seen.push(here); set(localStorage, 'm-seen', JSON.stringify(seen)); }
-    const n = goals.filter(g => seen.includes(g[0])).length;
-    fab.style.setProperty('--p', n / goals.length);
-    fab.innerHTML = `<i aria-hidden="true"></i>Missão ${n}/${goals.length}`;
-    log.innerHTML = `<h3>Diário de missão</h3><p>${n === goals.length ? 'Reconhecimento concluído. A ilha está esperando.' : 'Complete o reconhecimento da estação.'}</p><ol>` +
-      goals.map(g => `<li class="${seen.includes(g[0]) ? 'done' : ''}"><button data-to="${g[0]}">${g[1]}<small>${g[2]}${seen.includes(g[0]) ? ' (feito)' : ''}</small></button></li>`).join('') + '</ol>';
-  };
-}
-
 /* intercepta o clique ANTES da troca, para linha e tela andarem juntas */
 let replay = false, busy = false;
 addEventListener('click', e => {
@@ -150,12 +115,11 @@ addEventListener('load', () => setTimeout(() => {
   canvas.setAttribute('aria-hidden', 'true');
   document.body.append(canvas);
   snow(canvas, innerWidth < 700 ? 45 : 110);
-  const update = journal();
   let path;
   const sync = () => {
     document.querySelectorAll('.quick-card:not([data-tilt])').forEach(n => n.dataset.tilt = '');
     if (path === location.pathname) return;
-    path = location.pathname; update();
+    path = location.pathname;
   };
   sync();
   new MutationObserver(sync).observe(document.body, { childList: true, subtree: true });
@@ -178,4 +142,28 @@ addEventListener('load', () => setTimeout(() => {
     if (t && !t.contains(e.relatedTarget)) { t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); }
   });
 }, 200));
+})();
+(() => {
+const KEY='li_dados'; let log=[];
+try{log=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch{}};
+const die=n=>{const a=new Uint32Array(1),lim=4294967296-(4294967296%n);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n+1};
+const sg=n=>n<0?'− '+-n:'+ '+n;
+const node=(tag,cls,text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text});
+const box=node('section','tray');box.setAttribute('aria-label','Rolagem de dados');
+box.innerHTML='<div class="tray-last" aria-live="polite"></div><ol aria-label="Giros anteriores"></ol><details><summary>Rolagem livre</summary><div class="tray-free"><label>Bônus <input type="number" value="0"></label>'+[4,6,8,10,12,20,100].map(n=>`<button type="button" data-d="${n}">d${n}</button>`).join('')+'<button type="button" data-d="2">2d6</button><button type="button" data-x>Limpar histórico</button></div></details>';
+const last=box.querySelector('.tray-last'),list=box.querySelector('ol');
+const text=r=>`${r.name}: [${r.dice.join(', ')}] ${sg(r.mod)}`;
+function draw(){const [r,...old]=log;
+last.replaceChildren(...(r?[...r.dice.map(v=>node('span','tray-die',v)),node('span','',`${r.name} (${r.dice.length}d${r.faces} ${sg(r.mod)})`),node('strong','',r.total)]:[node('span','','Toque em Rolar numa perícia para girar os dados.')]));
+list.replaceChildren(...old.map(o=>{const li=node('li','',text(o)+' = ');li.append(node('b','',o.total));return li}))}
+function rolar(name,qty,faces,mod){const dice=Array.from({length:qty},()=>die(faces));log.unshift({name,dice,faces,mod,total:dice.reduce((a,b)=>a+b,mod)});log=log.slice(0,9);save();draw()}
+list.addEventListener('wheel',e=>{const x=list.scrollLeft;list.scrollLeft+=e.deltaY;if(list.scrollLeft!==x)e.preventDefault()},{passive:false});
+box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!b.dataset.d){log=[];save();draw();return}const n=+b.dataset.d,m=Math.trunc(+box.querySelector('input').value)||0;rolar('Rolagem livre',n===2?2:1,n===2?6:n,m)};
+function decorate(){const sheet=document.querySelector('[data-character-sheet]');if(!sheet)return;
+if(!sheet.contains(box)){draw();sheet.firstElementChild?sheet.firstElementChild.after(box):sheet.append(box)}
+sheet.querySelectorAll('p > small').forEach(s=>{const p=s.parentElement;if(p.querySelector('.roll')||!/2d6\s*[+-]?\d+/.test(s.textContent))return;
+const b=node('button','roll','Rolar');b.type='button';
+b.onclick=()=>{const m=s.textContent.match(/2d6\s*([+-]?\d+)/);if(!m)return;const i=p.querySelector('input:not([type=number])');rolar((i?i.value:p.textContent.split(':')[0]).trim(),2,6,+m[1])};s.after(b)})}
+setTimeout(()=>{decorate();new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true})},600);
 })();
