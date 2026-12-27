@@ -62,3 +62,30 @@
 @keyframes m-unfold{from{opacity:0;clip-path:circle(0 at 85% 100%)}to{clip-path:circle(150% at 85% 100%)}}
 @media(prefers-reduced-motion:reduce){.m-snow,.m-radar{display:none}.m-intro,.m-brief *,.m-log,.banner-content *,.panel,.research-banner,.session-tip,.tiny-line{animation:none!important;transition:none!important}.landscape-poster,.landscape-video{translate:none}}
 @media print{.m-snow,.m-fab,.m-log,.m-intro{display:none}}
+/* mapa: visual e camadas */
+#map{background:repeating-radial-gradient(circle,#0000 0 58px,#8fc3d01a 59px 60px),var(--sea,#08131a);border-radius:10px}
+.m-draw #map path[d^="M150 130"]{stroke-dasharray:3000;animation:m-coast 2.4s cubic-bezier(.6,0,.2,1) both}
+.m-draw #map g[data-a="base"]{animation:m-drop .7s 1.6s cubic-bezier(.2,1.5,.4,1) both}
+#map g[data-a="base"] circle{transition:r .25s}#map g[data-a="base"]:hover circle:not(.m-ping),#map g[data-sel] circle:not(.m-ping){r:19px}
+[data-map-towers] svg [data-layer="towers"],[data-map-paths] svg [data-layer="paths"],[data-map-bases] svg [data-layer="bases"],[data-map-sirens] svg [data-layer="sirens"],[data-map-alerts] svg [data-layer]:not([data-alert="1"]){display:none}
+.m-layers label[hidden],.m-layers fieldset[hidden]{display:none}
+.m-layers{position:fixed;right:18px;top:92px;z-index:44;width:218px;max-height:calc(100vh - 180px);overflow:auto;padding:12px 16px;border-radius:12px;border:1px solid #d6a67855;background:#101a17f5;color:#eee7da;font:13px/1.5 "DM Sans",sans-serif}
+.m-layers:not([open]){width:auto}
+.m-layers summary{cursor:pointer;font:400 20px "Libre Caslon Display",serif}
+.m-layers fieldset{border:0;border-top:1px solid #ffffff22;margin:10px 0 0;padding:8px 0 0}
+.m-layers legend{color:#9fada5;padding-right:6px}
+.m-layers label{display:flex;gap:9px;align-items:center;padding:4px 0;cursor:pointer}
+.m-layers input{accent-color:#d6a678;width:16px;height:16px}
+.m-layers button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:4px 0;cursor:pointer;font:inherit}
+.m-layers button:hover{color:#d6a678}.m-layers p{margin:4px 0 0;color:#d6a678}
+@media(min-width:1001px){.m-has-map .workspace{padding-right:236px}}
+@media(max-width:1000px){.m-layers{top:auto;bottom:18px;left:14px;right:auto;max-height:60vh}}
+@keyframes m-coast{from{stroke-dashoffset:3000;fill-opacity:0}60%{fill-opacity:0}to{stroke-dashoffset:0;fill-opacity:1}}
+@keyframes m-drop{from{opacity:0;translate:0 -50px}}
+@media(prefers-reduced-motion:reduce){.m-draw #map *{animation:none!important}}
+#map .m-ping{fill:none!important;stroke:var(--ln,#bfe3e8)!important;stroke-width:3;pointer-events:none;animation:m-ping 1.8s ease-out infinite}
+.m-picked{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#d6a6781f;animation:m-card .5s var(--m-ease)}
+.m-picked[hidden]{display:none}.m-picked b,.m-picked span,.m-picked small{display:block}.m-picked span{color:#d6a678}.m-picked small{color:#9fada5}
+@keyframes m-ping{from{r:19px;opacity:1}to{r:52px;opacity:0}}
+@keyframes m-card{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){#map .m-ping,.m-picked{animation:none}#map .m-ping{display:none}}
