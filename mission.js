@@ -37,69 +37,6 @@ function snow(canvas, count) {
   })(0);
 }
 
-/* briefing: segure para aceitar (uma vez por sessão) */
-function intro() {
-  if (get(localStorage, 'm-no-intro') === '1') return;
-  const box = el('div', 'm-intro', `<canvas aria-hidden="true"></canvas><div class="m-radar" aria-hidden="true"></div>
-  <div class="m-brief"><h2 id="m-title">Low Island</h2>
-  <p>Bem vindo ao inferno lek</p>
-  <button class="m-hold"><span>Vai segurar esse botão ou vai ficar parado o dia inteiro ai?</span></button>
-  <button class="m-skip">Pular apresentação</button></div>`);
-  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'm-title');
-  document.body.append(box);
-  let done = false;
-  keep(box, () => !done);
-  document.documentElement.style.overflow = 'hidden';
-  snow(box.querySelector('canvas'), 220);
-  const hold = box.querySelector('.m-hold'), skip = box.querySelector('.m-skip');
-  let p = 0, down = false;
-  const finish = () => {
-    if (done) return; done = true;
-    set(sessionStorage, 'm-accepted', '1');
-    dispatchEvent(new Event('li:mapa'));
-    document.documentElement.style.overflow = '';
-    gust = 9; box.classList.add('out');
-    setTimeout(() => box.remove(), calm ? 0 : 1150);
-  };
-  const charge = () => {
-    if (done) return;
-    p = Math.max(0, Math.min(1, p + (down ? 0.014 : -0.03)));
-    hold.style.setProperty('--p', p); gust = p * 7;
-    if (p >= 1) return finish();
-    if (down || p > 0) requestAnimationFrame(charge);
-  };
-  const press = () => { if (calm) return finish(); if (!down) { down = true; charge(); } };
-  const release = () => { down = false; };
-  hold.onpointerdown = press;
-  ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(n => hold.addEventListener(n, release));
-  hold.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } };
-  hold.onkeyup = release;
-  hold.onclick = e => { if (e.detail === 0) finish(); };
-  skip.onclick = finish;
-  box.onkeydown = e => {
-    if (e.key === 'Escape') finish();
-    if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === hold ? skip : hold).focus(); }
-  };
-  hold.focus();
-}
-
-/* opção do aparelho, disponível para todos na aba Sistema */
-window.introCard = () => {
-  const card = el('section', 'panel m-pref', '<h2>Animação de início</h2><label><input type="checkbox"> Desativar animação de início</label><p>Vale só para este aparelho.</p>');
-  const check = card.querySelector('input');
-  check.checked = get(localStorage, 'm-no-intro') === '1';
-  check.onchange = () => set(localStorage, 'm-no-intro', check.checked ? '1' : '0');
-  return card;
-};
-
-/* depois da apresentação, abre o mapa (sem a transição, pois ela ainda cobre a tela) */
-addEventListener('li:mapa', () => {
-  if (location.pathname.replace(/\/$/, '') === BASE + 'mapa') return;
-  const link = document.querySelector(`.sidebar a[href="${BASE}mapa"]`);
-  if (!link) return location.assign(BASE + 'mapa');
-  replay = true; link.click(); replay = false;
-});
-
 /* intercepta o clique ANTES da troca, para linha e tela andarem juntas */
 let replay = false, busy = false;
 addEventListener('click', e => {
@@ -131,17 +68,6 @@ addEventListener('click', e => {
   t.finished.finally(() => { line.remove(); root.classList.remove('m-moving'); busy = false; });
 }, true);
 
-intro();
-const prefSync = () => {
-  const area = document.getElementById('content'), card = document.querySelector('.m-pref');
-  const here = location.pathname.replace(/\/$/, '') === BASE + 'sistema';
-  if (here && area && !card) area.append(introCard());
-  else if (!here && card) card.remove();
-};
-addEventListener('load', () => setTimeout(() => {
-  prefSync();
-  new MutationObserver(prefSync).observe(document.body, { childList: true, subtree: true });
-}, 600));
 addEventListener('load', () => setTimeout(() => {
   const canvas = el('canvas', 'm-snow');
   canvas.setAttribute('aria-hidden', 'true');
