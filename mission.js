@@ -5,6 +5,10 @@ const el = (tag, cls, html = '') => Object.assign(document.createElement(tag), {
 const get = (s, k) => { try { return s.getItem(k); } catch { return null; } };
 const set = (s, k, v) => { try { s.setItem(k, v); } catch {} };
 
+const keep = (node, active = () => true) => new MutationObserver(() => {
+  if (active() && !node.isConnected) document.body.append(node);
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 /* neve em 3 profundidades; o ponteiro muda o vento */
 let wind = 0.3, gust = 0;
 function snow(canvas, count) {
@@ -43,10 +47,12 @@ function intro() {
   <button class="m-skip">Pular apresentação</button></div>`);
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'm-title');
   document.body.append(box);
+  let done = false;
+  keep(box, () => !done);
   document.documentElement.style.overflow = 'hidden';
   snow(box.querySelector('canvas'), 220);
   const hold = box.querySelector('.m-hold'), skip = box.querySelector('.m-skip');
-  let p = 0, down = false, done = false;
+  let p = 0, down = false;
   const finish = () => {
     if (done) return; done = true;
     set(sessionStorage, 'm-accepted', '1');
@@ -141,6 +147,7 @@ addEventListener('load', () => setTimeout(() => {
   canvas.setAttribute('aria-hidden', 'true');
   document.body.append(canvas);
   snow(canvas, innerWidth < 700 ? 45 : 110);
+  keep(canvas);
   let path;
   const sync = () => {
     document.querySelectorAll('.quick-card:not([data-tilt])').forEach(n => n.dataset.tilt = '');
