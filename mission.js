@@ -35,7 +35,7 @@ function snow(canvas, count) {
 
 /* briefing: segure para aceitar (uma vez por sessão) */
 function intro() {
-  if (get(sessionStorage, 'm-accepted')) return;
+  if (get(localStorage, 'm-no-intro') === '1') return;
   const box = el('div', 'm-intro', `<canvas aria-hidden="true"></canvas><div class="m-radar" aria-hidden="true"></div>
   <div class="m-brief"><h2 id="m-title">Low Island</h2>
   <p>Bem vindo ao inferno lek</p>
@@ -77,8 +77,18 @@ function intro() {
   hold.focus();
 }
 
+/* opção do aparelho, disponível para todos na aba Sistema */
+window.introCard = () => {
+  const card = el('section', 'panel m-pref', '<h2>Animação de início</h2><label><input type="checkbox"> Desativar animação de início</label><p>Vale só para este aparelho.</p>');
+  const check = card.querySelector('input');
+  check.checked = get(localStorage, 'm-no-intro') === '1';
+  check.onchange = () => set(localStorage, 'm-no-intro', check.checked ? '1' : '0');
+  return card;
+};
+
 /* depois da apresentação, abre o mapa (sem a transição, pois ela ainda cobre a tela) */
 addEventListener('li:mapa', () => {
+  if (location.pathname.replace(/\/$/, '') === BASE + 'mapa') return;
   const link = document.querySelector(`.sidebar a[href="${BASE}mapa"]`);
   if (!link) return location.assign(BASE + 'mapa');
   replay = true; link.click(); replay = false;
@@ -116,6 +126,16 @@ addEventListener('click', e => {
 }, true);
 
 intro();
+const prefSync = () => {
+  const area = document.getElementById('content'), card = document.querySelector('.m-pref');
+  const here = location.pathname.replace(/\/$/, '') === BASE + 'sistema';
+  if (here && area && !card) area.append(introCard());
+  else if (!here && card) card.remove();
+};
+addEventListener('load', () => setTimeout(() => {
+  prefSync();
+  new MutationObserver(prefSync).observe(document.body, { childList: true, subtree: true });
+}, 600));
 addEventListener('load', () => setTimeout(() => {
   const canvas = el('canvas', 'm-snow');
   canvas.setAttribute('aria-hidden', 'true');

@@ -125,3 +125,5 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:li
 .m-intro .m-brief h2{position:absolute;left:0;right:0;bottom:calc(50% + 130px);margin:0;font-size:clamp(40px,9vmin,80px)}
 .m-intro .m-brief p{position:absolute;left:16px;right:16px;bottom:calc(50% + 95px);margin:0}
 .m-intro .m-brief .m-skip{position:absolute;left:50%;top:calc(50% + 100px);translate:-50% 0;white-space:nowrap}
+
+.m-pref{padding:18px;margin-top:16px}.m-pref h2{margin:0 0 10px;font-size:20px}.m-pref label{display:flex;gap:10px;align-items:center;cursor:pointer}.m-pref input{width:18px;height:18px;accent-color:#ff8a3d}.m-pref p{margin:8px 0 0;color:#93b0c0;font-size:13px}
